@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{{ url_for('purchase_requests.list_prs') }}">Purchase Requests</a>
+  </li>
+  <li class="breadcrumb-item active">New PR</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title"><i class="bi bi-plus-circle me-2"></i>New Purchase Request</h1>
+  <p class="text-muted mb-0">Submit a new procurement request for raw materials</p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="bi bi-pencil-square me-2"></i>PR Details
+      </div>
+      <div class="section-card-body">
+        <form method="POST" action="{{ url_for('purchase_requests.create_pr') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="row g-3">
+
+            <!-- Product -->
+            <div class="col-md-6">
+              <label for="{{ form.product_id.id }}" class="form-label fw-semibold">
+                {{ form.product_id.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.product_id(class="form-select" + (" is-invalid" if form.product_id.errors else "")) }}
+              {% for e in form.product_id.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Material -->
+            <div class="col-md-6">
+              <label for="{{ form.material_id.id }}" class="form-label fw-semibold">
+                {{ form.material_id.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.material_id(class="form-select" + (" is-invalid" if form.material_id.errors else "")) }}
+              {% for e in form.material_id.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Quantity -->
+            <div class="col-md-4">
+              <label for="{{ form.quantity.id }}" class="form-label fw-semibold">
+                {{ form.quantity.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.quantity(class="form-control" + (" is-invalid" if form.quantity.errors else ""),
+                               placeholder="e.g. 500") }}
+              {% for e in form.quantity.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- UoM -->
+            <div class="col-md-4">
+              <label for="{{ form.unit_of_measure.id }}" class="form-label fw-semibold">
+                {{ form.unit_of_measure.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.unit_of_measure(class="form-select" + (" is-invalid" if form.unit_of_measure.errors else "")) }}
+              {% for e in form.unit_of_measure.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Required Date -->
+            <div class="col-md-4">
+              <label for="{{ form.requested_date.id }}" class="form-label fw-semibold">
+                {{ form.requested_date.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.requested_date(class="form-control" + (" is-invalid" if form.requested_date.errors else "")) }}
+              {% for e in form.requested_date.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Requester -->
+            <div class="col-md-12">
+              <label for="{{ form.requester_name.id }}" class="form-label fw-semibold">
+                {{ form.requester_name.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.requester_name(class="form-control" + (" is-invalid" if form.requester_name.errors else ""),
+                                    placeholder="Your full name") }}
+              {% for e in form.requester_name.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Notes -->
+            <div class="col-12">
+              <label for="{{ form.notes.id }}" class="form-label fw-semibold">
+                {{ form.notes.label.text }}
+              </label>
+              {{ form.notes(class="form-control", rows="3",
+                           placeholder="Any additional context, specifications, or urgency notes…") }}
+            </div>
+
+            <!-- Actions -->
+            <div class="col-12 d-flex gap-2 pt-2 border-top">
+              {{ form.submit(class="btn btn-primary") }}
+              <a href="{{ url_for('purchase_requests.list_prs') }}" class="btn btn-outline-secondary">
+                Cancel
+              </a>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Info Sidebar ───────────────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="section-card info-sidebar">
+      <div class="section-card-header">
+        <i class="bi bi-info-circle me-2"></i>PR Workflow
+      </div>
+      <div class="section-card-body">
+        <div class="workflow-step active">
+          <div class="workflow-num">1</div>
+          <div>
+            <strong>Submit PR</strong>
+            <p class="text-muted small mb-0">PR is created in <span class="badge bg-secondary">Draft</span> status</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">2</div>
+          <div>
+            <strong>Manager Approval</strong>
+            <p class="text-muted small mb-0">Manager reviews and moves to <span class="badge bg-success">Approved</span></p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">3</div>
+          <div>
+            <strong>Generate RFQ</strong>
+            <p class="text-muted small mb-0">Download a PDF to email to vendors</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

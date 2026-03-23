@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('rfq.list_rfqs') }}">RFQs</a></li>
+  <li class="breadcrumb-item active">New RFQ</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title"><i class="bi bi-send me-2"></i>Generate RFQ</h1>
+  <p class="text-muted mb-0">Create a vendor Request for Quotation from PR
+    <strong>{{ pr.pr_number }}</strong>
+  </p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+
+    <!-- PR Summary Card -->
+    <div class="section-card mb-3">
+      <div class="section-card-header">
+        <i class="bi bi-file-earmark-check me-2"></i>Source Purchase Request
+      </div>
+      <div class="section-card-body">
+        <div class="row g-2">
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">PR Number</span>
+              <span class="detail-value"><code class="doc-number">{{ pr.pr_number }}</code></span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Status</span>
+              <span class="badge bg-{{ pr.status_badge_class }}">{{ pr.status }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Requester</span>
+              <span class="detail-value">{{ pr.requester_name }}</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Product</span>
+              <span class="detail-value">{{ pr.product.name }}</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Material</span>
+              <span class="detail-value">{{ pr.raw_material.name }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Quantity</span>
+              <span class="detail-value fw-bold">{{ pr.quantity }} {{ pr.unit_of_measure }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Required Date</span>
+              <span class="detail-value">{{ pr.requested_date | datetime_fmt }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RFQ Form -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="bi bi-pencil-square me-2"></i>RFQ Settings
+      </div>
+      <div class="section-card-body">
+        <form method="POST"
+              action="{{ url_for('rfq.create_rfq', pr_id=pr.id) }}"
+              novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="row g-3">
+
+            <!-- Vendor -->
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">
+                {{ form.vendor_id.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.vendor_id(class="form-select" + (" is-invalid" if form.vendor_id.errors else "")) }}
+              {% for e in form.vendor_id.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Due Date -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">
+                {{ form.quotation_due_date.label.text }} <span class="text-danger">*</span>
+              </label>
+              {{ form.quotation_due_date(class="form-control" + (" is-invalid" if form.quotation_due_date.errors else "")) }}
+              {% for e in form.quotation_due_date.errors %}
+                <div class="invalid-feedback">{{ e }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Notes -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">{{ form.notes.label.text }}</label>
+              {{ form.notes(class="form-control", rows="3",
+                           placeholder="Any special requirements, technical specs, delivery terms…") }}
+            </div>
+
+            <!-- Submit -->
+            <div class="col-12 d-flex gap-2 pt-2 border-top">
+              {{ form.submit(class="btn btn-success") }}
+              <a href="{{ url_for('purchase_requests.detail_pr', pr_id=pr.id) }}"
+                 class="btn btn-outline-secondary">Cancel</a>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Info Sidebar ───────────────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="section-card info-sidebar">
+      <div class="section-card-header">
+        <i class="bi bi-info-circle me-2"></i>What happens next?
+      </div>
+      <div class="section-card-body">
+        <div class="workflow-step active">
+          <div class="workflow-num">1</div>
+          <div>
+            <strong>RFQ is Created</strong>
+            <p class="text-muted small mb-0">A unique RFQ number is assigned automatically</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">2</div>
+          <div>
+            <strong>Download PDF</strong>
+            <p class="text-muted small mb-0">A professional PDF is generated instantly</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">3</div>
+          <div>
+            <strong>Email to Vendor</strong>
+            <p class="text-muted small mb-0">Attach the PDF to an email and send it to the vendor</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

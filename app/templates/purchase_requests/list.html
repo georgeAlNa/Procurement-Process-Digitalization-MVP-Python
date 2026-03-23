@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item active">Purchase Requests</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4 d-flex justify-content-between align-items-start">
+  <div>
+    <h1 class="page-title"><i class="bi bi-file-earmark-text me-2"></i>Purchase Requests</h1>
+    <p class="text-muted mb-0">Manage and track all procurement requests</p>
+  </div>
+  <a href="{{ url_for('purchase_requests.create_pr') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>New PR
+  </a>
+</div>
+
+<!-- ── Filters ────────────────────────────────────────────────────────── -->
+<div class="section-card mb-4">
+  <div class="section-card-body">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="text-muted small fw-semibold me-2">FILTER BY STATUS:</span>
+      <a href="{{ url_for('purchase_requests.list_prs') }}"
+         class="btn btn-sm {% if not current_status %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+        All ({{ prs | length }})
+      </a>
+      {% for s in statuses %}
+      <a href="{{ url_for('purchase_requests.list_prs', status=s) }}"
+         class="btn btn-sm {% if current_status == s %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+        {{ s }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Table ──────────────────────────────────────────────────────────── -->
+<div class="section-card">
+  <div class="section-card-body p-0">
+    {% if prs %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-header">
+          <tr>
+            <th>PR Number</th>
+            <th>Product</th>
+            <th>Material</th>
+            <th>Qty / UoM</th>
+            <th>Required Date</th>
+            <th>Requester</th>
+            <th>Status</th>
+            <th>RFQs</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pr in prs %}
+          <tr>
+            <td><code class="doc-number">{{ pr.pr_number }}</code></td>
+            <td>
+              <span class="text-truncate d-inline-block" style="max-width:120px"
+                    title="{{ pr.product.name }}">
+                {{ pr.product.name }}
+              </span>
+            </td>
+            <td>
+              <span class="text-truncate d-inline-block" style="max-width:130px"
+                    title="{{ pr.raw_material.name }}">
+                {{ pr.raw_material.name }}
+              </span>
+            </td>
+            <td class="text-nowrap">
+              <strong>{{ pr.quantity }}</strong>
+              <span class="text-muted">{{ pr.unit_of_measure }}</span>
+            </td>
+            <td class="text-muted small">{{ pr.requested_date | datetime_fmt }}</td>
+            <td>{{ pr.requester_name }}</td>
+            <td>
+              <span class="badge bg-{{ pr.status_badge_class }}">{{ pr.status }}</span>
+            </td>
+            <td class="text-center">
+              {% set rfq_count = pr.rfqs | length %}
+              {% if rfq_count > 0 %}
+                <span class="badge bg-primary rounded-pill">{{ rfq_count }}</span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('purchase_requests.detail_pr', pr_id=pr.id) }}"
+                   class="btn btn-xs btn-outline-primary" title="View Detail">
+                  <i class="bi bi-eye"></i>
+                </a>
+                {% if pr.can_generate_rfq %}
+                <a href="{{ url_for('rfq.create_rfq', pr_id=pr.id) }}"
+                   class="btn btn-xs btn-outline-success" title="Generate RFQ">
+                  <i class="bi bi-send"></i>
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>No purchase requests found{% if current_status %} with status "{{ current_status }}"{% endif %}.</p>
+      <a href="{{ url_for('purchase_requests.create_pr') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Create First PR
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

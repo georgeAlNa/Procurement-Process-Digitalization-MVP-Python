@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{{ url_for('purchase_requests.list_prs') }}">Purchase Requests</a>
+  </li>
+  <li class="breadcrumb-item active">{{ pr.pr_number }}</li>
+{% endblock %}
+
+{% block content %}
+<!-- ── Page Header ──────────────────────────────────────────────────── -->
+<div class="page-header mb-4 d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-file-earmark-text me-2"></i>{{ pr.pr_number }}
+      <span class="badge bg-{{ pr.status_badge_class }} fs-6 align-middle ms-2">{{ pr.status }}</span>
+    </h1>
+    <p class="text-muted mb-0">Created {{ pr.created_at | datetime_fmt("%d %b %Y at %H:%M") }} by {{ pr.requester_name }}</p>
+  </div>
+  {% if pr.can_generate_rfq %}
+  <a href="{{ url_for('rfq.create_rfq', pr_id=pr.id) }}" class="btn btn-success">
+    <i class="bi bi-send me-1"></i>Generate RFQ
+  </a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+
+  <!-- ── Left: PR Detail Card ────────────────────────────────────────── -->
+  <div class="col-lg-8">
+    <div class="section-card mb-3">
+      <div class="section-card-header"><i class="bi bi-card-list me-2"></i>Material Details</div>
+      <div class="section-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Product</span>
+              <span class="detail-value">
+                <code>{{ pr.product.code }}</code> – {{ pr.product.name }}
+              </span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Raw Material</span>
+              <span class="detail-value">
+                <code>{{ pr.raw_material.code }}</code> – {{ pr.raw_material.name }}
+              </span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Quantity</span>
+              <span class="detail-value fw-bold">{{ pr.quantity }} {{ pr.unit_of_measure }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Required Date</span>
+              <span class="detail-value">{{ pr.requested_date | datetime_fmt }}</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="detail-item">
+              <span class="detail-label">Requester</span>
+              <span class="detail-value">{{ pr.requester_name }}</span>
+            </div>
+          </div>
+          {% if pr.notes %}
+          <div class="col-12">
+            <div class="detail-item">
+              <span class="detail-label">Notes</span>
+              <div class="notes-box">{{ pr.notes }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Approval Info (if approved) -->
+    {% if pr.status == 'Approved' %}
+    <div class="section-card mb-3 border-success">
+      <div class="section-card-header text-success">
+        <i class="bi bi-check-circle-fill me-2"></i>Approval Record
+      </div>
+      <div class="section-card-body">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Approved By</span>
+              <span class="detail-value">{{ pr.approved_by }}</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="detail-item">
+              <span class="detail-label">Approved At</span>
+              <span class="detail-value">{{ pr.approved_at | datetime_fmt("%d %b %Y %H:%M") }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Rejection Info -->
+    {% if pr.status == 'Rejected' %}
+    <div class="section-card mb-3 border-danger">
+      <div class="section-card-header text-danger">
+        <i class="bi bi-x-circle-fill me-2"></i>Rejection Record
+      </div>
+      <div class="section-card-body">
+        <div class="detail-item">
+          <span class="detail-label">Reason</span>
+          <div class="notes-box text-danger-emphasis">{{ pr.rejection_reason }}</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Linked RFQs -->
+    {% if pr.rfqs %}
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="bi bi-send me-2"></i>Linked RFQs ({{ pr.rfqs | length }})
+      </div>
+      <div class="section-card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-header">
+            <tr>
+              <th>RFQ Number</th>
+              <th>Vendor</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rfq in pr.rfqs %}
+            <tr>
+              <td><code class="doc-number">{{ rfq.rfq_number }}</code></td>
+              <td>{{ rfq.vendor.name }}</td>
+              <td class="text-muted small">{{ rfq.quotation_due_date | datetime_fmt }}</td>
+              <td><span class="badge bg-{{ rfq.status_badge_class }}">{{ rfq.status }}</span></td>
+              <td>
+                <a href="{{ url_for('rfq.detail_rfq', rfq_id=rfq.id) }}"
+                   class="btn btn-xs btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Right: Action Panel ─────────────────────────────────────────── -->
+  <div class="col-lg-4">
+
+    {% if pr.status == 'Draft' %}
+    <!-- Approve Card -->
+    <div class="section-card mb-3 border-success">
+      <div class="section-card-header text-success">
+        <i class="bi bi-check-lg me-2"></i>Approve this PR
+      </div>
+      <div class="section-card-body">
+        <form method="POST"
+              action="{{ url_for('purchase_requests.approve_pr', pr_id=pr.id) }}"
+              novalidate>
+          {{ approval_form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ approval_form.approved_by.label.text }}</label>
+            {{ approval_form.approved_by(class="form-control" + (" is-invalid" if approval_form.approved_by.errors else ""),
+                                         placeholder="e.g. John Manager") }}
+            {% for e in approval_form.approved_by.errors %}
+              <div class="invalid-feedback">{{ e }}</div>
+            {% endfor %}
+          </div>
+          {{ approval_form.submit(class="btn btn-success w-100") }}
+        </form>
+      </div>
+    </div>
+
+    <!-- Reject Card -->
+    <div class="section-card border-danger">
+      <div class="section-card-header text-danger">
+        <i class="bi bi-x-lg me-2"></i>Reject this PR
+      </div>
+      <div class="section-card-body">
+        <form method="POST"
+              action="{{ url_for('purchase_requests.reject_pr', pr_id=pr.id) }}"
+              novalidate>
+          {{ rejection_form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ rejection_form.rejection_reason.label.text }}</label>
+            {{ rejection_form.rejection_reason(class="form-control" + (" is-invalid" if rejection_form.rejection_reason.errors else ""),
+                                               rows="3",
+                                               placeholder="Please state the reason…") }}
+            {% for e in rejection_form.rejection_reason.errors %}
+              <div class="invalid-feedback">{{ e }}</div>
+            {% endfor %}
+          </div>
+          {{ rejection_form.submit(class="btn btn-danger w-100") }}
+        </form>
+      </div>
+    </div>
+
+    {% elif pr.can_generate_rfq %}
+    <!-- Generate RFQ CTA -->
+    <div class="section-card border-success text-center p-4">
+      <i class="bi bi-send-check display-4 text-success mb-3 d-block"></i>
+      <h5 class="fw-bold">Ready for RFQ</h5>
+      <p class="text-muted small">This PR is approved. You can now generate an RFQ and send it to a vendor.</p>
+      <a href="{{ url_for('rfq.create_rfq', pr_id=pr.id) }}" class="btn btn-success w-100">
+        <i class="bi bi-send me-1"></i>Generate RFQ
+      </a>
+    </div>
+
+    {% else %}
+    <!-- Rejected state info -->
+    <div class="section-card text-center p-4">
+      <i class="bi bi-x-circle display-4 text-danger mb-3 d-block"></i>
+      <h5 class="fw-bold">PR Rejected</h5>
+      <p class="text-muted small">This PR has been rejected and no RFQ can be generated from it.</p>
+      <a href="{{ url_for('purchase_requests.create_pr') }}" class="btn btn-outline-primary w-100">
+        <i class="bi bi-plus-lg me-1"></i>Create New PR
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- Back link -->
+    <div class="mt-3 text-center">
+      <a href="{{ url_for('purchase_requests.list_prs') }}" class="btn btn-sm btn-outline-secondary w-100">
+        <i class="bi bi-arrow-left me-1"></i>Back to All PRs
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

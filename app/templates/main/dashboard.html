@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title"><i class="bi bi-speedometer2 me-2"></i>Procurement Dashboard</h1>
+  <p class="text-muted mb-0">Real-time overview of your procurement pipeline</p>
+</div>
+
+<!-- ── KPI Cards ──────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon"><i class="bi bi-file-earmark-text"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ total_prs }}</div>
+        <div class="kpi-label">Total PRs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-draft">
+      <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ draft_prs }}</div>
+        <div class="kpi-label">Awaiting Approval</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-approved">
+      <div class="kpi-icon"><i class="bi bi-check-circle"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ approved_prs }}</div>
+        <div class="kpi-label">Approved PRs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-rfq">
+      <div class="kpi-icon"><i class="bi bi-send"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ total_rfqs }}</div>
+        <div class="kpi-label">RFQs Issued</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Second Row: Vendors / Products / Rejected ─────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-pill">
+      <i class="bi bi-building me-2 text-primary"></i>
+      <span class="fw-semibold">{{ total_vendors }}</span>
+      <span class="text-muted ms-1">Registered Vendors</span>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-pill">
+      <i class="bi bi-boxes me-2 text-success"></i>
+      <span class="fw-semibold">{{ total_products }}</span>
+      <span class="text-muted ms-1">Products in BOM</span>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-pill">
+      <i class="bi bi-x-circle me-2 text-danger"></i>
+      <span class="fw-semibold">{{ rejected_prs }}</span>
+      <span class="text-muted ms-1">Rejected PRs</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ──────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="section-card">
+      <div class="section-card-header">
+        <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+      </div>
+      <div class="section-card-body d-flex flex-wrap gap-2">
+        <a href="{{ url_for('purchase_requests.create_pr') }}" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i>New Purchase Request
+        </a>
+        <a href="{{ url_for('purchase_requests.list_prs') }}?status=Draft" class="btn btn-outline-warning">
+          <i class="bi bi-hourglass-split me-1"></i>Review Draft PRs
+        </a>
+        <a href="{{ url_for('purchase_requests.list_prs') }}?status=Approved" class="btn btn-outline-success">
+          <i class="bi bi-send me-1"></i>Generate RFQ from Approved PRs
+        </a>
+        <a href="{{ url_for('rfq.list_rfqs') }}" class="btn btn-outline-primary">
+          <i class="bi bi-file-earmark-pdf me-1"></i>View All RFQs
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Activity: PRs + RFQs ───────────────────────────────────── -->
+<div class="row g-3">
+  <!-- Recent PRs -->
+  <div class="col-lg-7">
+    <div class="section-card h-100">
+      <div class="section-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Purchase Requests</span>
+        <a href="{{ url_for('purchase_requests.list_prs') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+      </div>
+      <div class="section-card-body p-0">
+        {% if recent_prs %}
+        <table class="table table-hover table-sm mb-0">
+          <thead class="table-header">
+            <tr>
+              <th>PR Number</th>
+              <th>Requester</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in recent_prs %}
+            <tr>
+              <td><code class="doc-number">{{ pr.pr_number }}</code></td>
+              <td>{{ pr.requester_name }}</td>
+              <td>
+                <span class="badge bg-{{ pr.status_badge_class }}">{{ pr.status }}</span>
+              </td>
+              <td class="text-muted small">{{ pr.created_at | datetime_fmt }}</td>
+              <td>
+                <a href="{{ url_for('purchase_requests.detail_pr', pr_id=pr.id) }}"
+                   class="btn btn-xs btn-outline-primary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p>No purchase requests yet.</p>
+          <a href="{{ url_for('purchase_requests.create_pr') }}" class="btn btn-primary btn-sm">
+            Create your first PR
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent RFQs -->
+  <div class="col-lg-5">
+    <div class="section-card h-100">
+      <div class="section-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-send me-2"></i>Recent RFQs</span>
+        <a href="{{ url_for('rfq.list_rfqs') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+      </div>
+      <div class="section-card-body p-0">
+        {% if recent_rfqs %}
+        <table class="table table-hover table-sm mb-0">
+          <thead class="table-header">
+            <tr>
+              <th>RFQ Number</th>
+              <th>Vendor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rfq in recent_rfqs %}
+            <tr>
+              <td>
+                <a href="{{ url_for('rfq.detail_rfq', rfq_id=rfq.id) }}">
+                  <code class="doc-number">{{ rfq.rfq_number }}</code>
+                </a>
+              </td>
+              <td class="text-truncate" style="max-width:120px">{{ rfq.vendor.name }}</td>
+              <td><span class="badge bg-{{ rfq.status_badge_class }}">{{ rfq.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p>No RFQs issued yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

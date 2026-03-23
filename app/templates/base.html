@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ title }} – ProcureFlow{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ── Sidebar Navigation ──────────────────────────────────────────── -->
+  <div class="d-flex" id="wrapper">
+
+    <nav id="sidebar" class="d-flex flex-column flex-shrink-0 p-0">
+      <!-- Brand -->
+      <a href="{{ url_for('main.dashboard') }}" class="sidebar-brand d-flex align-items-center">
+        <i class="bi bi-boxes me-2"></i>
+        <span>ProcureFlow</span>
+      </a>
+
+      <hr class="sidebar-divider" />
+
+      <!-- Nav Links -->
+      <ul class="nav nav-pills flex-column mb-auto px-2">
+        <li class="nav-item">
+          <a href="{{ url_for('main.dashboard') }}"
+            class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+          </a>
+        </li>
+
+        <li class="nav-item mt-1">
+          <span class="sidebar-section-label px-2">PROCUREMENT</span>
+        </li>
+
+        <li class="nav-item">
+          <a href="{{ url_for('purchase_requests.list_prs') }}"
+            class="nav-link {% if 'purchase_requests' in request.endpoint %}active{% endif %}">
+            <i class="bi bi-file-earmark-text me-2"></i>Purchase Requests
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('rfq.list_rfqs') }}" class="nav-link {% if 'rfq' in request.endpoint %}active{% endif %}">
+            <i class="bi bi-send me-2"></i>RFQs
+          </a>
+        </li>
+
+        <li class="nav-item mt-3">
+          <a href="{{ url_for('purchase_requests.create_pr') }}"
+            class="nav-link btn-create {% if request.endpoint == 'purchase_requests.create_pr' %}active{% endif %}">
+            <i class="bi bi-plus-circle me-2"></i>New PR
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <small class="text-white">FactoryCo MVP v1.0</small>
+      </div>
+    </nav>
+
+    <!-- ── Main Content ──────────────────────────────────────────────── -->
+    <div id="page-content-wrapper" class="flex-grow-1 d-flex flex-column">
+
+      <!-- Top Bar -->
+      <header class="topbar d-flex align-items-center px-4">
+        <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary me-3 d-md-none">
+          <i class="bi bi-list"></i>
+        </button>
+        <nav aria-label="breadcrumb" class="flex-grow-1">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Home</a></li>
+            {% block breadcrumb %}{% endblock %}
+          </ol>
+        </nav>
+        <span class="text-muted small">
+          <i class="bi bi-calendar3 me-1"></i>
+          <span id="current-date"></span>
+        </span>
+      </header>
+
+      <!-- Flash Messages -->
+      <div class="px-4 pt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          <i
+            class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}x-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+          {{ message | safe }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Page Body -->
+      <main class="px-4 py-3 flex-grow-1">
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- Footer -->
+      <footer class="page-footer text-center">
+        <small class="text-muted">ProcureFlow – Procurement Digitalization MVP &copy; FactoryCo 2026</small>
+      </footer>
+
+    </div><!-- /#page-content-wrapper -->
+  </div><!-- /#wrapper -->
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Live date in topbar
+    document.getElementById('current-date').textContent =
+      new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    // Mobile sidebar toggle
+    const toggle = document.getElementById('sidebarToggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('show');
+      });
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
